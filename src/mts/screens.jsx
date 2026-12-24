@@ -9,6 +9,7 @@ import { RANGES, buildRangeBars, dropThinDays, seasonalNormalMap } from "./candl
 import { watchAlerts } from "./watch-alerts.js";
 import { prevLabel } from "./change-label.js";
 import { retailView } from "./retail-detail.js";
+import { marketQuote } from "./market-price.js";
 import { fromGradeBars, ymOf } from "./price-calendar.js";
 import { PriceCalendar } from "./price-calendar.jsx";
 import { demoToday, useRetail } from "./useLive.js";
@@ -188,15 +189,6 @@ export function List({ nav, crops }) {
 
 // ── 품목 상세 ──────────────────────────────────────────────────────────
 // 등급 탭: 경매원천정보에서 청양은 특/상에 94% 몰려 있어 특/상 2단계만 유의미
-
-/* 시장 행 표시가 — 도매 포장단위(원/상자)로 보여주고 원/kg은 보조로 병기한다.
-   비교·정렬·편차는 원/kg(m.price)로 계속 계산한다(시장마다 포장이 달라 상자가로 비교하면 안 된다).
-   화면엔 상자가만 보여준다 — 원/kg 병기는 한 줄에 숫자가 둘이라 오히려 읽기 어려웠다.
-   서버 averagePackagePrice는 지배 포장군만 반영해 불안정하므로(청주: vwap 5,055 vs avgPkg 73,928)
-   상자가는 vwapPerKg × 상자kg로 유도한다. 상세·시장비교 두 화면이 같은 규칙을 쓰도록 모듈에 둔다. */
-const boxKgOf = (u) => { const x = String(u || "").match(/([\d.]+)\s*kg/i); return x ? Number(x[1]) : null; };
-const marketBoxPrice = (m) => { const kg = boxKgOf(m.packageUnit); return kg ? Math.round(m.price * kg) : m.price; };
-const marketBoxUnit = (m, fallback) => m.packageUnit || fallback || "kg";
 
 // 도매 포장단위(예: "10kg 상자")에서 kg 수. 없으면 1(=원/kg)
 function unitKgLocal(unit) { const m = String(unit || "").match(/([\d.]+)\s*kg/i); return m ? Number(m[1]) : 1; }
@@ -528,8 +520,8 @@ export function Detail({ nav, crop, crops, watch, toggleWatch, liveLoading }) {
                     <span style={{ width: 18, textAlign: "center", fontSize: 12, fontWeight: 800, color: T.ink3 }}>{i + 1}</span>
                     <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13.5, fontWeight: 600 }}>{m.n}{m.prov ? ` ${m.prov}` : ""}</div><div style={{ fontSize: 12.5, color: T.ink3 }}>반입 {won(m.vol)}kg</div></div>
                     <div style={{ textAlign: "right" }}>
-                      <div style={{ ...amt.md }}>{won(m.packageUnit ? marketBoxPrice(m) : Math.round(m.price * domaeKg))}</div>
-                      <div style={{ ...mono, fontSize: 12.5, color: T.ink3 }}>{marketBoxUnit(m, chartUnit)}</div>
+                      <div style={{ ...amt.md }}>{won(marketQuote(m.price, chartUnit).price)}</div>
+                      <div style={{ ...mono, fontSize: 12.5, color: T.ink3 }}>{marketQuote(m.price, chartUnit).unit}</div>
                     </div>
                     <div style={{ width: 56, textAlign: "right" }}><Chg v={`${dev > 0 ? "+" : ""}${dev}%`} dir={dev >= 0 ? "up" : "down"} size={12} /></div>
                   </div>
@@ -763,15 +755,13 @@ export function Market({ nav, crop, setCrop, fromTab, crops }) {
   const summaryStats = activeView === "등급별 시세"
     ? [["등급 제공 시장", `${crop.realWholesale?.gradeMarketCount || 0}곳`], ["등급 거래량", gradeVolumeText], ["등급 체결", `${won(gradeTrades)}건`]]
     : [[isOrigin ? "참여 공판장" : "참여 시장", `${rows.length}곳`], ["총 반입량", volumeText], ["체결 건수", totalTrades ? `${won(totalTrades)}건` : "—"]];
-  // 표시가격은 도매 상자단위 우선(product-direction §6). 상자값은 신뢰 가능한 vwapPerKg×상자kg로 유도
-  // (서버 averagePackagePrice는 지배 포장군만 반영해 불안정 — 청주 예: vwap 5,055인데 avgPkg 73,928).
-  // 비교(바·정렬·최고/최저)는 price(원/kg 정규화) 유지. 공판장/원/kg뿐인 행은 그대로 원/kg 표시.
-  // 시장별 스크래퍼 산출엔 포장 정보가 없다(vwapPerKg·volumeKg뿐) → 품목의 도매 포장단위를
-  // 전 시장에 공통 적용한다. 시장마다 다른 포장으로 환산하면 포장 차이가 시세 차이로 둔갑한다.
-  const cropPkgUnit = crop.garak?.packageUnit || crop.packageUnit || null;
-  const cropPkgKg = unitKgLocal(cropPkgUnit);
-  const boxPrice = (m) => (m.packageUnit ? marketBoxPrice(m) : cropPkgKg > 1 ? Math.round(m.price * cropPkgKg) : m.price);
-  const boxUnit = (m) => m.packageUnit || (isOrigin ? "kg" : cropPkgUnit || crop.unit || "kg");
+  // 표시가격은 품목의 도매 포장단위 하나로 전 시장·공판장 공통(이유는 market-price.js).
+  // 비교(바·정렬·최고/최저)는 price(원/kg 정규화) 유지.
+  // 실거래 행은 원/kg이라 환산하고, 예시 목업 행은 이미 crop.unit 기준 값이라 곱하지 않는다.
+  const isMock = !isOrigin && !crop.realMarkets;
+  const quote = (m) => (isMock ? { price: m.price, unit: crop.unit || "kg" } : marketQuote(m.price, crop.garak?.packageUnit || crop.packageUnit || crop.unit));
+  const boxPrice = (m) => quote(m).price;
+  const boxUnit = (m) => quote(m).unit;
   return (
     <>
       <Header title="도매시장 비교" onBack={fromTab ? null : nav.pop} />
@@ -874,7 +864,7 @@ export function Market({ nav, crop, setCrop, fromTab, crops }) {
             ))}
           </div>
         </>}
-        <div style={{ fontSize: 12.5, color: T.ink3, textAlign: "center", marginTop: 14 }}>{isOrigin ? `출처 · aT 전국 산지공판장 경락${crop.originAsOf ? ` · ${crop.originAsOf.slice(0, 4)}.${crop.originAsOf.slice(4, 6)}.${crop.originAsOf.slice(6, 8)}` : ""} (원/kg)` : activeView === "등급별 시세" ? "aT 등급별 낙찰가 · 1kg 기준" : crop.real ? "aT 도매시장 낙찰가 · 비교는 1kg 기준입니다." : "KAMIS 도매가격 · 예시 자료"}</div>
+        <div style={{ fontSize: 12.5, color: T.ink3, textAlign: "center", marginTop: 14 }}>{isOrigin ? `출처 · aT 전국 산지공판장 경락${crop.originAsOf ? ` · ${crop.originAsOf.slice(0, 4)}.${crop.originAsOf.slice(4, 6)}.${crop.originAsOf.slice(6, 8)}` : ""}` : activeView === "등급별 시세" ? "aT 등급별 낙찰가 · 1kg 기준" : crop.real ? "aT 도매시장 낙찰가 · 비교는 1kg 기준입니다." : "KAMIS 도매가격 · 예시 자료"}</div>
       </div>
       {pick && <Picker onClose={() => setPick(false)} onPick={(id) => { setCrop(id); setPick(false); }} current={crop.id} crops={crops} />}
     </>
