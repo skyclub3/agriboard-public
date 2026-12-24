@@ -13,6 +13,8 @@
 | <img src="docs/images/home.png" alt="품목별 가격과 전주·평년 대비 등락을 보여주는 홈 화면" width="200"> | <img src="docs/images/chart.png" alt="양배추 최근 6개월 주간 가격 차트와 평년선" width="200"> | <img src="docs/images/markets.png" alt="양배추 등급별 시세와 도매시장별 가격 비교" width="200"> | <img src="docs/images/price-flow.png" alt="한 해 중 지금 가격 위치와 이 달 가격 달력" width="200"> |
 | 품목별 가격과 전주·평년 대비 | 5일~5년 시세와 평년선 | 등급별·도매시장별 가격 | 연중 가격 위치와 가격 달력 |
 
+그림이 보이지 않으면 회사·기관 네트워크가 GitHub 이미지 서버를 막고 있을 수 있습니다. 여기서 볼 수 있습니다: [홈](https://cdn.jsdelivr.net/gh/skyclub3/agriboard-public@main/docs/images/home.png) · [가격 차트](https://cdn.jsdelivr.net/gh/skyclub3/agriboard-public@main/docs/images/chart.png) · [시장비교](https://cdn.jsdelivr.net/gh/skyclub3/agriboard-public@main/docs/images/markets.png) · [가격 흐름](https://cdn.jsdelivr.net/gh/skyclub3/agriboard-public@main/docs/images/price-flow.png)
+
 2026년 12월 23일 자료로 찍은 화면입니다(자료: aT, 차트: [TradingView Lightweight Charts™](https://www.tradingview.com/)). 작물 사진은 AI로 만든 이미지입니다.
 
 ## 내 API 키로 실행하기
