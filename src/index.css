@@ -1,0 +1,20 @@
+:root {
+  font-family: "Pretendard GOV Variable", "Pretendard GOV", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #181d1a;
+  background: #e4e6de;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #e4e6de; }
+/* overscroll-behavior: 웹뷰(토스 안)에서 스크롤 끝 바운스가 셸 밖(레터박스)으로
+   새거나 당겨서-새로고침을 유발하는 걸 막는다. 앱 안 스크롤은 .mts-screen 몫. */
+body { min-width: 320px; overflow-x: hidden; overscroll-behavior: none; }
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+/* 터치 피드백 — 인라인 스타일엔 :active를 못 넣으므로 여기서 일괄. 기본 탭하이라이트를
+   껐으니(위) 이게 없으면 버튼이 눌려도 아무 반응이 없어 웹뷰 특유의 '죽은 느낌'이 난다. */
+button:active { opacity: 0.65; }
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: opacity 0.12s ease; }
+}
+#root { min-height: 100vh; min-height: 100dvh; }

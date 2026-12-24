@@ -1,0 +1,14 @@
+node_modules/
+dist/
+preview/
+demo-html/
+.demo-build/
+server/demo-font.css
+*.ait
+.env
+.env.*
+!.env.example
+.cache/
+public/data/
+data/
+.granite/*.log

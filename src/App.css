@@ -1,0 +1,50 @@
+/* ── 원예작물 시세 MTS — 셸 레이아웃 ─────────────────────────────────────
+   화면 컴포넌트는 인라인 스타일(크림·민트 토큰)로 프로토타입과 1:1 매칭.
+   여기서는 전체 높이 플렉스 셸·스크롤·전환 애니메이션만 담당한다.          */
+.mts-shell {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  font-family: "Pretendard GOV Variable", "Pretendard GOV", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 0 40px rgba(20, 45, 32, .08);
+}
+.mts-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mts-screen { animation: mts-fade .22s ease; }
+  @keyframes mts-fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+/* 스크롤바 숨김 (모바일 몰입) */
+.mts-screen *::-webkit-scrollbar { width: 0; height: 0; }
+.mts-screen * { scrollbar-width: none; }
+
+/* ── 스플래시(로딩화면 4a) 전용 애니메이션 ────────────────────────────────
+   세 transform 애니메이션(bob/tilt/squish)은 반드시 서로 다른 중첩 div에
+   건다 — 한 요소에 겹치면 transform이 서로 덮는다. (splash-view.jsx 참조) */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-bob { animation: spBob 2.6s ease-in-out infinite; }
+  .sp-tilt { animation: spTilt 3.4s ease-in-out infinite; }
+  .sp-squish { animation: spSquish 5.2s infinite; transform-origin: 50% 100%; }
+  .sp-shadow { animation: spShadow 2.6s ease-in-out infinite; }
+  .sp-shimmer { animation: spShimmer 1.8s linear infinite; }
+  .sp-rise { animation: spRise .4s ease both; }
+  .sp-breathe { animation: spBreathe 2.4s ease-in-out infinite; }
+  @keyframes spBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes spTilt { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+  @keyframes spSquish { 0%, 86%, 100% { transform: scale(1, 1); } 90% { transform: scale(1.05, .94); } 95% { transform: scale(.97, 1.03); } }
+  @keyframes spShadow { 0%, 100% { transform: scaleX(1); opacity: .5; } 50% { transform: scaleX(.82); opacity: .32; } }
+  @keyframes spShimmer { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+  @keyframes spRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes spBreathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+}

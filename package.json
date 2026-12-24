@@ -1,0 +1,52 @@
+{
+  "name": "agriboard",
+  "private": true,
+  "version": "0.6.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/dev.js",
+    "dev:app": "vite dev --host 127.0.0.1 --port 5175 --strictPort",
+    "dev:toss": "granite dev",
+    "dev:web": "vite dev --host 127.0.0.1 --port 5175 --strictPort",
+    "api": "node --use-system-ca server/index.js",
+    "collect": "node --use-system-ca server/collect.js",
+    "collect:year": "node --use-system-ca server/collect-year.js",
+    "collect:grades": "node --use-system-ca server/collect-grades.js",
+    "collect:origin": "node --use-system-ca server/collect-origin.js",
+    "collect:retail": "node --use-system-ca server/collect-retail.js",
+    "collect:markets": "node --use-system-ca server/collect-markets.js",
+    "collect:markets-all": "node --use-system-ca server/collect-markets-all.js",
+    "check:keys": "node --use-system-ca server/check-keys.js",
+    "dump:static": "node --use-system-ca server/dump-static.js",
+    "demo": "node server/demo.js",
+    "serve": "node server/serve.js",
+    "demo:html": "node server/build-singlehtml.js",
+    "deploy:data": "node server/publish-data.js",
+    "build-normal": "node server/build-normal.js",
+    "build": "ait build",
+    "deploy": "ait deploy",
+    "test": "node --test \"src/**/*.test.js\" \"server/**/*.test.js\"",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "^2.10.5",
+    "echarts": "^6.1.0",
+    "lightweight-charts": "^5.2.0",
+    "lucide-react": "^1.24.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.21.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^15.15.0",
+    "prettier": "^3.4.2",
+    "sharp": "^0.35.3",
+    "vite": "^6.2.0"
+  }
+}
