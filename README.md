@@ -6,6 +6,15 @@
 - 화면: React 19 + Vite (`src/`)
 - 서버: Node (`server/`) — 외부 API는 모두 서버가 호출하므로 화면 코드에 인증키가 들어가지 않습니다.
 
+## 화면
+
+| 홈 | 가격 차트 | 시장비교 | 가격 흐름 |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/home.png" alt="품목별 가격과 전주·평년 대비 등락을 보여주는 홈 화면" width="200"> | <img src="docs/images/chart.png" alt="양배추 최근 6개월 주간 가격 차트와 평년선" width="200"> | <img src="docs/images/markets.png" alt="양배추 등급별 시세와 도매시장별 가격 비교" width="200"> | <img src="docs/images/price-flow.png" alt="한 해 중 지금 가격 위치와 이 달 가격 달력" width="200"> |
+| 품목별 가격과 전주·평년 대비 | 5일~5년 시세와 평년선 | 등급별·도매시장별 가격 | 연중 가격 위치와 가격 달력 |
+
+2026년 12월 23일 자료로 찍은 화면입니다(자료: aT, 차트: [TradingView Lightweight Charts™](https://www.tradingview.com/)). 작물 사진은 AI로 만든 이미지입니다.
+
 ## 내 API 키로 실행하기
 
 저장소에는 인증키와 수집 데이터가 들어 있지 않습니다. 각자 키를 발급받아 본인 PC의 `.env.local`에 넣습니다.
